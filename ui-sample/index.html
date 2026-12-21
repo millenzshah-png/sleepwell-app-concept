@@ -1,0 +1,315 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SleepWell UI Sample</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a row of phone frames on the app's own night-navy ground, with a token strip underneath. Single dark look, by design. */
+:root {
+  color-scheme: dark;
+  --bg: #121429;
+  --page: #0d0f20;
+  --surface: #1b2a4a;
+  --raised: #22345a;
+  --grid: #202e4e;
+  --track: #2d477c;
+  --primary: #4a7ff7;
+  --accent: #ae8df5;
+  --text: #e6e9f5;
+  --muted: #8b93ad;
+  --good: #5fd3a6;
+  --warn: #f2c26b;
+  --bad: #f07a7a;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", sans-serif;
+  --display: "Figtree", -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--display);
+  padding-block: 40px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1320px; margin: 0 auto; display: grid; gap: 32px; }
+header h1 { font-size: 28px; font-weight: 700; margin: 0 0 6px; text-wrap: balance; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--muted); font-size: 15px; max-width: 62ch; line-height: 1.5; }
+.phones { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+figure { margin: 0; display: grid; gap: 12px; justify-items: center; }
+figcaption { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+
+.phone {
+  width: 300px; max-width: 100%; height: 624px;
+  background: var(--bg); border-radius: 40px;
+  border: 1px solid #262b4a;
+  box-shadow: 0 0 0 6px #070814;
+  position: relative; overflow: hidden;
+  font-family: var(--ui);
+  display: flex; flex-direction: column;
+}
+.status { display: flex; justify-content: space-between; padding: 14px 26px 0; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.screen { flex: 1; padding: 14px 18px 12px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.eyebrow { font-size: 12px; color: var(--muted); }
+.h { font-size: 22px; font-weight: 700; margin: 2px 0 0; letter-spacing: -0.01em; }
+.card { background: var(--surface); border-radius: 24px; padding: 16px; }
+.card h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+
+/* Score card: ring + lavender bars, as in the reference */
+.score { display: flex; align-items: center; gap: 14px; }
+.ring { position: relative; width: 108px; height: 108px; flex: none; }
+.ring svg { transform: rotate(-90deg); }
+.ring .val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .val b { font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+.ring .val span { font-size: 10px; color: var(--muted); margin-top: 3px; }
+.bars { flex: 1; display: grid; gap: 11px; min-width: 0; }
+.bar .lbl { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.bar .lbl em { font-style: normal; color: var(--text); }
+.pill { height: 12px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.pill i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+
+/* Movement chart */
+.chart { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; align-items: end; height: 96px; background:
+  linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 24px; }
+.chart i { background: var(--primary); border-radius: 4px 4px 0 0; display: block; }
+.xlab { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 8px; }
+.xlab span { font-size: 10px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+
+.locked { position: relative; }
+.locked .blur { filter: blur(5px); opacity: 0.7; }
+.badge { display: inline-flex; align-items: center; gap: 4px; background: rgba(174,141,245,0.16); color: var(--accent); font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; letter-spacing: 0.04em; }
+.locked .over { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; font-size: 12px; }
+
+/* Streak pill */
+.streak { display: flex; align-items: center; gap: 6px; background: var(--surface); border-radius: 16px; padding: 6px 10px; }
+.streak b { font-size: 18px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.streak span { font-size: 9.5px; line-height: 1.15; color: var(--muted); }
+
+/* Tab bar */
+.tabs { background: var(--surface); border-radius: 28px 28px 0 0; padding: 12px 10px 22px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; margin-top: auto; }
+.tab { display: grid; justify-items: center; gap: 4px; font-size: 10px; color: var(--muted); font-weight: 600; }
+.tab svg { width: 20px; height: 20px; }
+.tab.on { color: var(--primary); }
+.moon { width: 52px; height: 52px; border-radius: 50%; background: var(--primary); display: grid; place-content: center; margin: -30px auto 0; box-shadow: 0 0 0 6px var(--bg); }
+.moon svg { width: 24px; height: 24px; }
+
+/* Routine */
+.tl { display: grid; gap: 0; }
+.tl .row { display: grid; grid-template-columns: 56px 14px 1fr; gap: 8px; align-items: center; min-height: 34px; font-variant-numeric: tabular-nums; }
+.tl .t { font-size: 11px; color: var(--muted); text-align: right; }
+.tl .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--track); justify-self: center; }
+.tl .dot.p { background: var(--primary); }
+.tl .dot.a { background: var(--accent); }
+.tl .what { font-size: 13px; }
+.tl .what small { display: block; font-size: 10.5px; color: var(--muted); }
+.warn { border: 1px solid rgba(242,194,107,0.35); }
+.warn p { margin: 0 0 10px; font-size: 13px; line-height: 1.4; }
+.warn b { color: var(--warn); }
+.btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 11px; font: 600 13px var(--ui); background: var(--primary); color: #fff; cursor: pointer; }
+.btn.ghost { background: var(--raised); color: var(--text); }
+.task { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 8px 0; border-top: 1px solid var(--grid); }
+.task:first-of-type { border-top: 0; }
+.task span { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* Products */
+.prod { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; }
+.thumb { width: 64px; height: 64px; border-radius: 16px; background: var(--raised); display: grid; place-content: center; }
+.prod h4 { margin: 0; font-size: 14px; }
+.prod p { margin: 3px 0 0; font-size: 11px; color: var(--muted); line-height: 1.35; }
+.why { font-size: 11.5px; color: var(--accent); margin: 0 0 10px; line-height: 1.4; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 11px; padding: 6px 10px; border-radius: 99px; background: var(--surface); color: var(--text); }
+.chip.on { background: var(--primary); }
+.disc { font-size: 10px; color: var(--muted); }
+
+/* Paywall */
+.pw h2 { font-size: 21px; margin: 6px 0 4px; line-height: 1.2; text-wrap: balance; }
+.pw .sub { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.4; }
+.feat { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+.feat li { display: flex; gap: 8px; align-items: flex-start; }
+.feat li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex: none; }
+.plan { display: flex; justify-content: space-between; align-items: center; border-radius: 16px; padding: 12px 14px; background: var(--surface); border: 2px solid transparent; font-size: 13px; }
+.plan.on { border-color: var(--primary); }
+.plan small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 2px; }
+.plan .save { font-size: 10px; font-weight: 700; color: var(--good); }
+.fine { font-size: 9.5px; color: var(--muted); text-align: center; line-height: 1.45; margin: 0; }
+.fine a { color: var(--text); }
+
+/* Tokens */
+.tokens { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.tok { background: var(--bg); border-radius: 16px; padding: 12px; display: grid; gap: 8px; border: 1px solid #1d2140; }
+.sw { height: 40px; border-radius: 10px; }
+.tok b { font-size: 13px; font-weight: 600; }
+.tok code { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+h2.sec { font-size: 15px; margin: 0 0 12px; font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>SleepWell UI sample</h1>
+    <p>Four key screens built on the palette from your reference: near-black navy ground, lighter rounded navy cards, a blue score ring, lavender factor bars and a blue movement chart. The numbers are example data.</p>
+  </header>
+
+  <div class="phones">
+    <!-- SCORE -->
+    <figure>
+      <div class="phone" role="img" aria-label="Score tab with a sleep score of 82">
+        <div class="status"><span>7:02</span><span>100%</span></div>
+        <div class="screen">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div><div class="eyebrow">Thursday, Nov 5</div><div class="h">Last night</div></div><div class="streak" aria-label="12-night bedtime streak"><svg width="14" height="14" viewBox="0 0 24 24" fill="#ae8df5"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><b>12</b><span>night<br>streak</span></div></div>
+          <div class="card score">
+            <div class="ring">
+              <svg width="108" height="108" viewBox="0 0 108 108"><circle cx="54" cy="54" r="46" fill="none" stroke="#2d477c" stroke-width="11"/><circle cx="54" cy="54" r="46" fill="none" stroke="#4a7ff7" stroke-width="11" stroke-linecap="round" stroke-dasharray="237 289"/></svg>
+              <div class="val"><b>82</b><span>Sleep Score</span></div>
+            </div>
+            <div class="bars">
+              <div class="bar"><div class="lbl">Duration <em>7h 24m</em></div><div class="pill"><i style="width:86%"></i></div></div>
+              <div class="bar"><div class="lbl">Consistency <em>±22 min</em></div><div class="pill"><i style="width:76%"></i></div></div>
+              <div class="bar"><div class="lbl">Efficiency <em>91%</em></div><div class="pill"><i style="width:84%"></i></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Movement</h3>
+            <div class="chart">
+              <i style="height:25%"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:50%"></i><i style="height:75%"></i><i style="height:75%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i>
+            </div>
+            <div class="xlab"><span>10:30 PM</span><span>12 AM</span><span>2 AM</span><span>4 AM</span><span>6 AM</span></div>
+          </div>
+          <div class="card locked">
+            <div class="blur"><h3>Sleep debt</h3><div style="font-size:22px;font-weight:600">3h 10m</div><div class="pill" style="margin-top:8px"><i style="width:40%"></i></div></div>
+            <div class="over"><span class="badge">PRO</span>See why you woke at 3:12 AM</div>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="Tabs">
+          <div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg>Score</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Routine</div>
+          <div class="tab"><div class="moon"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></div></div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Products</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5"/></svg>Profile</div>
+        </nav>
+      </div>
+      <figcaption>Score</figcaption>
+    </figure>
+
+    <!-- ROUTINE -->
+    <figure>
+      <div class="phone" role="img" aria-label="Routine tab with a spillover warning">
+        <div class="status"><span>6:41 PM</span><span>64%</span></div>
+        <div class="screen">
+          <div><div class="eyebrow">Wake 6:30 AM · need 8h</div><div class="h">Tonight's plan</div></div>
+          <div class="card warn">
+            <p><b>Heads up.</b> At your usual pace you'll finish 25 min after your 9:00 PM cutoff.</p>
+            <button class="btn" type="button">Move “Slide deck” to tomorrow</button>
+          </div>
+          <div class="card">
+            <h3>Evening timeline</h3>
+            <div class="tl">
+              <div class="row"><span class="t">6:30 PM</span><span class="dot p"></span><span class="what">Focus block<small>Problem set, Slide deck</small></span></div>
+              <div class="row"><span class="t">9:00 PM</span><span class="dot"></span><span class="what">Work cutoff</span></div>
+              <div class="row"><span class="t">9:30 PM</span><span class="dot a"></span><span class="what">Wind-down<small>Dim screens, pink noise</small></span></div>
+              <div class="row"><span class="t">10:15 PM</span><span class="dot a"></span><span class="what">Lights out</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Today's tasks</h3>
+            <div class="task">Problem set <span>est 40 → 52 min</span></div>
+            <div class="task">Slide deck <span>est 60 → 78 min</span></div>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="Tabs">
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg>Score</div>
+          <div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Routine</div>
+          <div class="tab"><div class="moon"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></div></div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Products</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5"/></svg>Profile</div>
+        </nav>
+      </div>
+      <figcaption>Routine</figcaption>
+    </figure>
+
+    <!-- PRODUCTS -->
+    <figure>
+      <div class="phone" role="img" aria-label="Products tab with a matched recommendation">
+        <div class="status"><span>12:15</span><span>88%</span></div>
+        <div class="screen">
+          <div><div class="eyebrow">Picked for your sleep</div><div class="h">Products</div></div>
+          <div class="chips"><span class="chip on">For you</span><span class="chip">Light</span><span class="chip">Sound</span><span class="chip">Wake-up</span></div>
+          <div class="card">
+            <p class="why">You woke early on 5 of 7 bright mornings.</p>
+            <div class="prod">
+              <div class="thumb"><svg width="34" height="20" viewBox="0 0 34 20"><path d="M2 8c4-6 26-6 30 0v4c-4 6-26 6-30 0z" fill="#2d477c"/><path d="M8 9h7M19 9h7" stroke="#ae8df5" stroke-width="2" stroke-linecap="round"/></svg></div>
+              <div><h4>Contoured blackout mask</h4><p>Zero pressure on eyes, blocks 100% of light</p></div>
+            </div>
+          </div>
+          <div class="card">
+            <p class="why">Your wake-ups cluster around 5:40 AM.</p>
+            <div class="prod">
+              <div class="thumb"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="17" r="9" fill="#2d477c"/><path d="M15 4v3M5 9l2 2M25 9l-2 2" stroke="#f2c26b" stroke-width="2" stroke-linecap="round"/></svg></div>
+              <div><h4>Sunrise alarm clock</h4><p>30-minute light ramp before your alarm</p></div>
+            </div>
+          </div>
+          <div class="card" style="padding:12px 16px">
+            <div class="prod">
+              <div class="thumb"><svg width="34" height="16" viewBox="0 0 34 16"><circle cx="9" cy="8" r="6" fill="none" stroke="#f2c26b" stroke-width="2"/><circle cx="25" cy="8" r="6" fill="none" stroke="#f2c26b" stroke-width="2"/><path d="M15 8h4" stroke="#f2c26b" stroke-width="2"/></svg></div>
+              <div><h4>Amber blue-light glasses</h4><p>For the hour before your 9:30 PM wind-down</p></div>
+            </div>
+          </div>
+          <p class="disc">We may earn a commission from links. No health data is shared with retailers.</p>
+        </div>
+        <nav class="tabs" aria-label="Tabs">
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg>Score</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Routine</div>
+          <div class="tab"><div class="moon"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></div></div>
+          <div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Products</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5"/></svg>Profile</div>
+        </nav>
+      </div>
+      <figcaption>Products</figcaption>
+    </figure>
+
+    <!-- PAYWALL -->
+    <figure>
+      <div class="phone pw" role="img" aria-label="Pro paywall for users who bought the app">
+        <div class="status"><span>7:05</span><span>99%</span></div>
+        <div class="screen" style="gap:14px">
+          <div>
+            <span class="badge">SLEEPWELL PRO</span>
+            <h2>You own the full sleep tracker. Pro adds the coach.</h2>
+            <p class="sub">Thanks for buying SleepWell. Everything you paid for stays yours.</p>
+          </div>
+          <ul class="feat">
+            <li>Why you woke up: interruptions, debt and 90-day trends</li>
+            <li>Warnings before late work cuts into your sleep, plus a focus streak</li>
+            <li>Sound mixer, binaural beats and guided sessions</li>
+            <li>Product picks matched to your nights</li>
+          </ul>
+          <div style="display:grid;gap:8px">
+            <div class="plan on"><div>Yearly<small>$49.99/year · $4.17/month</small></div><span class="save">SAVE 40%</span></div>
+            <div class="plan"><div>Monthly<small>$6.99/month</small></div></div>
+          </div>
+          <button class="btn" type="button">Start 7-day free trial</button>
+          <p class="fine">Free for 7 days, then $49.99/year. Renews automatically until you cancel in Settings at least 24 hours before renewal.<br><a href="#">Restore purchases</a> · <a href="#">Terms</a> · <a href="#">Privacy</a></p>
+        </div>
+      </div>
+      <figcaption>Paywall</figcaption>
+    </figure>
+  </div>
+
+  <section>
+    <h2 class="sec">Theme tokens</h2>
+    <div class="tokens">
+      <div class="tok"><div class="sw" style="background:#121429;border:1px solid #2a2f52"></div><b>bg</b><code>#121429</code></div>
+      <div class="tok"><div class="sw" style="background:#1b2a4a"></div><b>surface</b><code>#1B2A4A</code></div>
+      <div class="tok"><div class="sw" style="background:#2d477c"></div><b>track</b><code>#2D477C</code></div>
+      <div class="tok"><div class="sw" style="background:#4a7ff7"></div><b>primary</b><code>#4A7FF7</code></div>
+      <div class="tok"><div class="sw" style="background:#ae8df5"></div><b>accent</b><code>#AE8DF5</code></div>
+      <div class="tok"><div class="sw" style="background:#e6e9f5"></div><b>textPrimary</b><code>#E6E9F5</code></div>
+      <div class="tok"><div class="sw" style="background:#8b93ad"></div><b>textSecondary</b><code>#8B93AD</code></div>
+      <div class="tok"><div class="sw" style="background:linear-gradient(90deg,#5fd3a6 33%,#f2c26b 33% 66%,#f07a7a 66%)"></div><b>good · warn · bad</b><code>#5FD3A6 #F2C26B #F07A7A</code></div>
+    </div>
+  </section>
+</div>
+
+</body></html>
